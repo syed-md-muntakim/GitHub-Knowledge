@@ -9,7 +9,7 @@ const HEADER_LINKS = {
 };
 
 const SECTIONS = [
-{ id:"intro", title:"Git and GitHub: Introduction",
+{ id:"intro", title:"Git and GitHub:",
   note:"Git is a tool on your computer that tracks changes to your code. GitHub is a website that hosts Git repositories online for backup, sharing and teamwork. Git works without GitHub, but GitHub needs Git.",
   cmds:[ "# Your computer (Git)  <-- push / pull -->  GitHub (online)" ]},
 { id:"setup", title:"Setup Git and GitHub",
