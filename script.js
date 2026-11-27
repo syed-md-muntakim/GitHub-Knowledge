@@ -22,6 +22,17 @@
     if (text != null) e.textContent = text;
     return e;
   };
+  /* Rich text: a string, a {label,url} link, or an array mixing both (nesting allowed) */
+  const flat = x => Array.isArray(x) ? x.flatMap(flat) : [x];
+  const plain = x => x == null ? "" : flat(x).map(p => typeof p === "string" ? p : (p && p.label) || "").join(" ");
+  const rich = (parent, parts) => flat(parts).forEach((p, i) => {
+    if (i && !(typeof p === "string" && /^[.,;:!?)]/.test(p))) parent.append(" ");
+    if (typeof p === "string") parent.append(p);
+    else if (p && p.url) {
+      const a = el("a", null, p.label || p.url);
+      a.href = p.url; a.target = "_blank"; a.rel = "noopener"; parent.appendChild(a);
+    }
+  });
   const copyText = async (text, btn) => {
     try { await navigator.clipboard.writeText(text); }
     catch (e) {
@@ -38,7 +49,7 @@
   SECTIONS.forEach(s => {
     const sec = el("section", "section"); sec.id = s.id;
     const h = el("h3", null, s.title); sec.appendChild(h);
-    if (s.note) sec.appendChild(el("p", "note", s.note));
+    if (s.note) { const p = el("p", "note"); rich(p, s.note); sec.appendChild(p); }
     const code = el("div", "code");
     s.cmds.forEach(c => {
       const line = el("div", "line");
@@ -61,9 +72,15 @@
     sec.appendChild(code);
     if (s.warn) sec.appendChild(el("p", "warn", s.warn));
     if (s.extra) {
-      sec.appendChild(el("p", "note", s.extra[0]));
-      const ul = el("ul"); s.extra.slice(1).forEach(t => ul.appendChild(el("li", null, t)));
-      sec.appendChild(ul);
+      const items = s.extra.slice();
+      if (typeof items[0] === "string" && items[0].trim().endsWith(":")) {
+        const p = el("p", "note"); rich(p, items.shift()); sec.appendChild(p);
+      }
+      if (items.length) {
+        const ul = el("ul");
+        items.forEach(t => { const li = el("li"); rich(li, t); ul.appendChild(li); });
+        sec.appendChild(ul);
+      }
     }
     (s.images || []).forEach(im => {
       const f = el("figure"); const i = el("img"); i.src = im.src; i.alt = im.alt || ""; i.loading = "lazy";
@@ -92,7 +109,11 @@
     else { a.href = "#" + h.section; a.onclick = e => { e.preventDefault(); scrollToSection(h.section); }; }
     $("#helpList").appendChild(a);
   });
-  $("#brand").onclick = e => { e.preventDefault(); main.scrollTo({ top: 0, behavior: "smooth" }); };
+  /* Header links (set in data.js -> HEADER_LINKS) */
+  const hl = typeof HEADER_LINKS !== "undefined" ? HEADER_LINKS : {};
+  [["#logoLink", hl.logo], ["#brandLink", hl.title]].forEach(([sel, url]) => {
+    if (url) { const a = $(sel); a.href = url; a.target = "_blank"; a.rel = "noopener"; }
+  });
 
   /* Active section highlight */
   main.addEventListener("scroll", () => {
@@ -123,7 +144,7 @@
         if (l.cm) highlight(l.cm, q, "# " + l.raw[1]);
       });
       s.node.querySelectorAll(".line.comment").forEach(c => c.hidden = !!q && !hits);
-      const noteHit = q && (s.data.note || "").toLowerCase().includes(q);
+      const noteHit = q && (plain(s.data.note) + " " + plain(s.data.extra)).toLowerCase().includes(q);
       const show = !q || titleHit || hits > 0 || noteHit;
       s.node.hidden = !show; if (show) any = true;
     });

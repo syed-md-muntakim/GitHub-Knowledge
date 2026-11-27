@@ -1,11 +1,11 @@
 :root{
   --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e;
   --accent:#58a6ff; --cmd:#ffffff; --comment:#3fb950; --code-bg:#010409; --hover:#1f2630; --mark:#bb800966;
-  --header-h:62px;
+  --header-h:62px; --thumb:#484f58;
 }
 :root[data-theme="light"]{
   --bg:#ffffff; --panel:#f6f8fa; --border:#d0d7de; --text:#1f2328; --muted:#656d76;
-  --accent:#0969da; --cmd:#000000; --comment:#1a7f37; --code-bg:#f6f8fa; --hover:#eaeef2; --mark:#fff8c5;
+  --accent:#0969da; --cmd:#000000; --comment:#1a7f37; --code-bg:#f6f8fa; --hover:#eaeef2; --mark:#fff8c5; --thumb:#afb8c1;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -14,7 +14,11 @@ a{color:var(--accent)}
 
 /* Header */
 .header{height:var(--header-h);flex:none;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--border)}
-.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:600;font-size:18px;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand a{color:var(--text);text-decoration:none}
+.logo-link{display:flex}
+.brand-name{font-weight:600;font-size:18px}
+.brand-name:hover{color:var(--accent)}
 .logo{color:var(--text)}
 .search{flex:1;max-width:520px;margin:0 auto}
 .search input{width:100%;padding:8px 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit}
@@ -75,7 +79,15 @@ mark{background:var(--mark);color:inherit;border-radius:2px}
   .scrim{position:fixed;inset:var(--header-h) 0 0 0;background:#0008;z-index:10;display:none}
   .scrim.show{display:block}
   .main{padding:20px 16px 80px}
-  .brand span{font-size:16px}
+  .brand-name{font-size:16px}
 }
-@media (max-width:560px){.brand span{display:none}}
+@media (max-width:560px){.brand-name{display:none}}
 @media (prefers-reduced-motion:reduce){.main{scroll-behavior:auto}.side{transition:none}}
+
+/* Thin scrollbars: hidden until you hover the area */
+.main,.side{scrollbar-width:thin;scrollbar-color:transparent transparent}
+.main:hover,.side:hover{scrollbar-color:var(--thumb) transparent}
+.main::-webkit-scrollbar,.side::-webkit-scrollbar{width:6px}
+.main::-webkit-scrollbar-track,.side::-webkit-scrollbar-track{background:transparent}
+.main::-webkit-scrollbar-thumb,.side::-webkit-scrollbar-thumb{background:transparent;border-radius:3px}
+.main:hover::-webkit-scrollbar-thumb,.side:hover::-webkit-scrollbar-thumb{background:var(--thumb)}

@@ -2,7 +2,31 @@
    Section fields: id, title, note, cmds, extra (optional), images (optional: [{src, alt}])
    cmds items: ["command", "comment"]  -> command with green # comment
                "# text"                -> green comment-only line                      */
+
+const HEADER_LINKS = {
+  logo:  "https://github.com/syed-md-muntakim/GitHub-Knowledge"       // GitHub logo
+  //, title: "https://syed-md-muntakim.github.io/GitHub-Knowledge/"       // "GitHub Knowledge" text
+};
+
 const SECTIONS = [
+{ id:"intro", title:"Git and GitHub: Introduction",
+  note:"Git is a tool on your computer that tracks changes to your code. GitHub is a website that hosts Git repositories online for backup, sharing and teamwork. Git works without GitHub, but GitHub needs Git.",
+  cmds:[ "# Your computer (Git)  <-- push / pull -->  GitHub (online)" ]},
+{ id:"setup", title:"Setup Git and GitHub",
+  note:["Install Git from", [{label:"git-scm", url:"https://git-scm.com"}], "then create a free account at", [{label:"GitHub", url:"https://github.com"}],"."],
+  cmds:[
+   "# Open a terminal (Mac/Linux) or Git Bash (Windows) and run the following commands:",
+   ["git --version","Checks that Git is installed."],
+   ['git config --global user.name "Your Name"',"Sets your name for commits."],
+   ['git config --global user.email "000-you@users.noreply.github.com"',"Sets your Private Email from Github:Settings."],
+   ["git config --list","Shows your current Git settings."],
+   "# Optional: connect with SSH",
+   ['ssh-keygen -t ed25519 -C "you@example.com"',"Creates an SSH key pair."],
+   ["ssh -T git@github.com","Tests the connection to GitHub."],
+   "Optional: Add the contents of the .pub file to GitHub: Settings → SSH and GPG keys → New SSH key."],
+  extra:[
+    ["Get your private Git Email to GitHub: Settings → Emails → (Tick Keep my email addresses private)."]], 
+  images:[{src:"images/Settings-Email.png", alt:"GitHub Private Email"}]},
 { id:"basic", title:"1. Basic Git commands", cmds:[
  ["git --version","Checks installed Git version."],
  ["git status","Shows current branch and file changes."],
@@ -94,7 +118,22 @@ const SECTIONS = [
   "Accept Incoming Change — keeps the merged branch's code.",
   "Accept Both Changes — keeps both versions.",
   "Compare Changes — compares both versions."]},
-{ id:"main-flow", title:"10. Repo cloning and updating main branch workflow", note:"Update, add, work directly on main branch.", cmds:[
+{ id:"remove", title:"10. Remove files and folders",
+  cmds:[
+   ["git rm filename","Deletes a file and stages the deletion."],
+   ["git rm -r directory_name","Deletes a folder and stages the deletion."],
+   ["git rm -r -n directory_name","Preview what would be deleted."],
+   ["git rm -r --cached directory_name","Removes from Git only, keeps local copy."]]},
+
+{ id:"remove", title:"11. Delete/Remove file and whole directory from path and push to main",
+  cmds:[
+   ["cd <path>","Change directory to the folder where the file or directory is located."],
+   ["git rm filename","Deletes a file."],
+   ["git rm -r directory_name","Deletes a whole directory with all its contents."],
+   ['git commit -m "Remove obsolete files and folders"',"Creates a commit with a message."],
+   ["git push origin main","Uploads the deletion to GitHub."]]},
+
+{ id:"main-flow", title:"12. Repo cloning and updating main branch workflow", note:"Update, add, work directly on main branch.", cmds:[
  ["git clone URL","Downloads a GitHub repository to your computer."],
  ["cd <press tab>","to Change directory to repo folder, if it doesn't come on first press, keep pressing tab"],
  ["git status","Shows current branch and file changes."],
@@ -107,7 +146,7 @@ const SECTIONS = [
  ["git add .","add all updated files"],
  ['git commit -m "Commit Message"',"Creates a commit with a message."],
  ["git push origin main","Uploads local main commits to GitHub"]]},
-{ id:"branch-flow", title:"11. Repo cloning and updating an active/new branch workflow", note:"Update, add, work on a created/new branch.", cmds:[
+{ id:"branch-flow", title:"13. Repo cloning and updating an active/new branch workflow", note:"Update, add, work on a created/new branch.", cmds:[
  ["git clone URL","Downloads a GitHub repository to your computer."],
  ["cd <press tab>","to Change directory to repo folder, if it doesn't come on first press, keep pressing tab"],
  ["git status","Shows current branch and file changes."],
@@ -122,7 +161,7 @@ const SECTIONS = [
  ["git add .","add all updated files"],
  ['git commit -m "Commit Message"',"Creates a commit with a message."],
  ["git push origin BranchName","Uploads local Branch commits to GitHub"]]},
-{ id:"merge-flow", title:"12. Repo cloning and merging branches with main branch workflow", note:"merge existing branches to main.", cmds:[
+{ id:"merge-flow", title:"14. Repo cloning and merging branches with main branch workflow", note:"merge existing branches to main.", cmds:[
  ["git clone URL","Downloads a GitHub repository to your computer."],
  ["cd <press tab>","to Change directory to repo folder, if it doesn't come on first press, keep pressing tab"],
  ["git status","Shows current branch and file changes."],
